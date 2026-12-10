@@ -6,7 +6,7 @@ import { useLang } from "../i18n/LanguageContext";
 import { EMAIL, PHONE_DISPLAY, SOCIALS, WHATSAPP } from "../data/site";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { Button } from "../components/Magnetic";
-import { BreathingCircle } from "../components/Breathing";
+import { LocationMap } from "../components/LocationMap";
 import { usePageTitle } from "../components/usePageTitle";
 import { SocialGlyph } from "../components/SocialLinks";
 
@@ -58,20 +58,30 @@ export default function Contact() {
 
   return (
     <section className="relative overflow-hidden pb-28 pt-32 sm:pb-40 sm:pt-44">
-      <div className="pointer-events-none absolute -right-40 top-20 hidden opacity-60 lg:block">
-        <BreathingCircle />
-      </div>
       <div className="container-x relative">
-        <motion.span className="eyebrow" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
-          {c.eyebrow}
-        </motion.span>
-        <h1 className="display-xl mt-6 text-ink">
-          <RevealText text={c.title} immediate delay={0.25} />
-          <RevealText text={c.accent} immediate delay={0.45} className="italic-accent" />
-        </h1>
-        <motion.p className="lead mt-8 max-w-xl" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 1 }}>
-          {c.intro}
-        </motion.p>
+        <div className="grid items-start gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <motion.span className="eyebrow" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
+              {c.eyebrow}
+            </motion.span>
+            <h1 className="display-xl mt-6 text-ink">
+              <RevealText text={c.title} immediate delay={0.25} />
+              <RevealText text={c.accent} immediate delay={0.45} className="italic-accent" />
+            </h1>
+            <motion.p className="lead mt-8 max-w-xl" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 1 }}>
+              {c.intro}
+            </motion.p>
+          </div>
+          <motion.div
+            className="lg:col-span-5"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 1 }}
+          >
+            <span className="eyebrow">{c.findTitle}</span>
+            <LocationMap className="mt-5" />
+          </motion.div>
+        </div>
 
         <div className="mt-20 grid gap-16 lg:grid-cols-12">
           <FadeUp className="lg:col-span-7">

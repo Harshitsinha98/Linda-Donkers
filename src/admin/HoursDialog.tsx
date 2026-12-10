@@ -5,8 +5,8 @@ import { adminApi, euro, hoursProblem, hoursSummary, sessionPayload, todayBE, ty
 import { HoursEditor } from "./HoursEditor";
 import { Badge, Btn, ErrorNote, input, Modal } from "./ui";
 
-/** 60 ↔ 90 minute partner of each massage (same treatment, other length). */
-const PARTNER: Record<string, string> = { mer: "mer-60", "mer-60": "mer", lomi: "lomi-60", "lomi-60": "lomi", chinei: "chinei-90", "chinei-90": "chinei" };
+/** 60 ↔ 90 minute partner of a massage. Only M.E.R. has both lengths (Lomi Lomi Nui is 90 min, Chi Nei Tsang 60 min). */
+const PARTNER: Record<string, string> = { mer: "mer-60", "mer-60": "mer" };
 const STANDARD = Object.fromEntries(OFFERINGS.map((o) => [o.key, o]));
 
 /**

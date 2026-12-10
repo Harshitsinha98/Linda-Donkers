@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useLang } from "../i18n/LanguageContext";
-import { EMAIL, IMG, LOCATION, MAPS_URL, PHONE_DISPLAY, PHONE_TEL, ROUTES, sm, waLink } from "../data/site";
+import { EMAIL, IMG, PHONE_DISPLAY, PHONE_TEL, ROUTES, sm, waLink } from "../data/site";
+import { LocationMap } from "../components/LocationMap";
 import { useIntroReady } from "../components/IntroContext";
 import { Button } from "../components/Magnetic";
 import { FadeUp, RevealText } from "../components/Reveal";
@@ -101,7 +102,7 @@ function Hero() {
             />
           </div>
           <div className="absolute -bottom-5 -left-4 w-[46%] overflow-hidden rounded-[1.4rem] border-[6px] border-cream shadow-xl sm:-left-8">
-            <img src={sm(IMG.lomi1)} alt="Lomi Lomi Nui massage" loading="lazy" className="aspect-square w-full object-cover object-[50%_32%]" />
+            <img src={IMG.chinei} alt="Linda geeft een massage" loading="lazy" className="aspect-square w-full object-cover object-[50%_30%]" />
           </div>
         </motion.div>
       </div>
@@ -218,10 +219,7 @@ function Location() {
           </h2>
           <FadeUp delay={0.1}>
             <p className="lead mt-5 max-w-lg">{h.locationText}</p>
-            <p className="mt-6 font-display text-2xl text-ink">{LOCATION}</p>
-            <a href={MAPS_URL} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-forest underline decoration-forest/30 underline-offset-4 hover:text-saffron">
-              {h.locationMap} <Arrow dir="up-right" className="h-4 w-4" />
-            </a>
+            <LocationMap className="mt-8 max-w-xl" />
           </FadeUp>
         </div>
         <FadeUp delay={0.15} className="lg:col-span-5 lg:col-start-8">

@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { IMG, sm } from "../../data/site";
 import { useLang } from "../../i18n/LanguageContext";
 
-const SRC = [IMG.arms, IMG.twist, IMG.selflove, IMG.smile, IMG.happy, IMG.lomi3, IMG.lomi1, IMG.goldenTemple, IMG.heart];
+const SRC = [IMG.arms, IMG.twist, IMG.selflove, IMG.smile, IMG.happy, IMG.lomi3, IMG.chinei, IMG.satnam, IMG.goldenTemple, IMG.heart];
 const FOCUS = ["50% 35%", "50% 25%", "50% 25%", "50% 15%", "50% 15%", "50% 5%", "50% 35%", "50% 45%", "50% 25%"];
 
 const AUTOPLAY_MS = 4000;

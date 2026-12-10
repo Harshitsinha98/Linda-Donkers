@@ -128,7 +128,7 @@ export default function BookingStatus() {
                 <Item label={st.seats} value={String(b.seats)} />
                 <Item label={st.reference} value={<strong>{b.ref}</strong>} />
                 {b.discountCents > 0 && <Item label={t.booking.discount} value={`${b.couponCode} −${fmtEuro(b.discountCents, lang)}`} />}
-                {b.amountCents > 0 && <Item label={st.paid} value={fmtEuro(b.amountCents, lang)} />}
+                {b.amountCents > 0 && (b.payAtStudio ? <Item label={st.toPay} value={st.payAtStudio(fmtEuro(b.amountCents, lang))} /> : <Item label={st.paid} value={fmtEuro(b.amountCents, lang)} />)}
                 {b.paidWithMembership && <Item label={st.paid} value={st.paidWithMembership} />}
                 {b.refundedCents > 0 && <Item label={st.refunded} value={fmtEuro(b.refundedCents, lang)} />}
                 {b.onlineLink && (
@@ -163,7 +163,9 @@ export default function BookingStatus() {
                   <div className="mt-8 rounded-[2rem] border border-forest/10 p-7 sm:p-9">
                     <h2 className="font-display text-2xl text-ink">{st.cancelTitle}</h2>
                     <p className="mt-3 text-forest/75">
-                      {b.paidWithMembership
+                      {b.payAtStudio
+                        ? st.cancelCash
+                        : b.paidWithMembership
                         ? b.cancel.percent === 100
                           ? st.cancelMembership
                           : st.cancelMembershipLate

@@ -91,19 +91,28 @@ export function XmasOffers() {
   const year = xmasYear();
   if (year === null) return null;
   return (
-    <section className="relative overflow-hidden bg-plum-deep py-20 text-linen sm:py-28" aria-labelledby="xmas-title">
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-neon/20 blur-[100px]" />
+    <section className="relative overflow-hidden bg-[#17432a] py-20 text-white sm:py-28" aria-labelledby="xmas-title">
+      {/* Christmas colours: pine green, red and white, with a light snowfall and a red ribbon on top. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(135deg,#c8102e_0_18px,#ffffff_18px_36px)]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(#fff_1.2px,transparent_1.4px),radial-gradient(#fff_0.8px,transparent_1px)] [background-position:0_0,22px_30px] [background-size:56px_56px,44px_44px]"
+      />
+      <div aria-hidden className="pointer-events-none absolute -right-10 top-10 select-none text-[9rem] leading-none opacity-90 sm:text-[12rem]">🎄</div>
       <div className="container-x relative">
         <div className="max-w-2xl">
           <FadeUp>
-            <span className="eyebrow eyebrow-neon text-lilac">{x.eyebrow(year)}</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#c8102e] px-4 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.2em] text-white">
+              <span aria-hidden>🌟</span> {x.eyebrow(year)}
+            </span>
           </FadeUp>
-          <h2 id="xmas-title" className="display-lg mt-5 text-linen">
+          <h2 id="xmas-title" className="display-lg mt-5 text-white">
             <RevealText text={x.title} />
-            <RevealText text={x.accent} className="italic-accent text-neon-soft" delay={0.15} />
+            <RevealText text={x.accent} className="italic-accent text-[#ffb3b8]" delay={0.15} />
           </h2>
           <FadeUp delay={0.1}>
-            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-linen/75">{x.text}</p>
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-white/85">{x.text}</p>
+            <p aria-hidden className="mt-4 text-2xl tracking-[0.3em]">🎁 🎄 🌟 🎅</p>
           </FadeUp>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -111,12 +120,13 @@ export function XmasOffers() {
             <FadeUp key={it.key} delay={i * 0.06} className="h-full">
               <Link
                 to={`${ROUTES.gift}?amount=${it.cents}`}
-                className="group flex h-full flex-col justify-between rounded-[1.6rem] border border-linen/15 bg-linen/5 p-6 transition-colors hover:border-neon-soft hover:bg-linen/10"
+                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.6rem] border-2 border-white bg-white p-6 text-[#17432a] transition-colors hover:border-[#c8102e]"
               >
-                <span className="font-display text-2xl font-light leading-snug">{it.title}</span>
-                <span className="mt-6 flex items-end justify-between">
-                  <span className="font-display text-4xl">{fmtEuro(it.cents, lang)}</span>
-                  <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-neon-soft">
+                <span aria-hidden className="absolute right-4 top-4 text-2xl">{["🎁", "🎄", "🌟"][i % 3]}</span>
+                <span className="pr-10 font-display text-2xl font-light leading-snug text-ink">{it.title}</span>
+                <span className="mt-6 flex items-end justify-between gap-3">
+                  <span className="font-display text-4xl text-[#c8102e]">{fmtEuro(it.cents, lang)}</span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#c8102e] px-4 py-2 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-white transition-colors group-hover:bg-[#17432a]">
                     {x.cta} <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </span>
@@ -124,7 +134,7 @@ export function XmasOffers() {
             </FadeUp>
           ))}
         </div>
-        <p className="mt-8 max-w-xl text-sm text-linen/60">{x.codeNote}</p>
+        <p className="mt-8 max-w-xl text-sm text-white/75">{x.codeNote}</p>
       </div>
     </section>
   );

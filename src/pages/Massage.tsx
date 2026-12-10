@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLang } from "../i18n/LanguageContext";
-import { IMG, MASSAGE_PRICES, ROUTES, sm, waLink } from "../data/site";
+import { IMG, pricesFor, ROUTES, sm, waLink } from "../data/site";
 import { fmtEuro } from "../lib/api";
 import { bookLink } from "../lib/booking";
 import { FadeUp, RevealImage, RevealText } from "../components/Reveal";
@@ -10,9 +10,9 @@ import { Arrow } from "../components/Arrow";
 import { usePageTitle } from "../components/usePageTitle";
 
 const PHOTO: Record<string, { src: string; pos: string }> = {
-  lomi: { src: IMG.lomi1, pos: "50% 32%" },
-  mer: { src: IMG.lomi3, pos: "50% 22%" },
-  chinei: { src: IMG.lomi2, pos: "50% 30%" },
+  lomi: { src: IMG.lomi3, pos: "50% 22%" },
+  mer: { src: IMG.lomi2, pos: "50% 30%" },
+  chinei: { src: IMG.chinei, pos: "50% 30%" },
 };
 
 export default function Massage() {
@@ -50,7 +50,7 @@ export default function Massage() {
             </FadeUp>
           </div>
           <div className="lg:col-span-5">
-            <RevealImage src={IMG.lomi1} alt="Lomi Lomi Nui" className="aspect-[4/5] rounded-[2rem]" />
+            <RevealImage src={IMG.chinei} alt="Linda geeft een massage" className="aspect-[4/5] rounded-[2rem]" />
           </div>
         </div>
       </section>
@@ -92,7 +92,7 @@ export default function Massage() {
                       ))}
                     </ul>
                     <div className="mt-7 flex flex-wrap gap-3">
-                      {MASSAGE_PRICES.map((p, j) => (
+                      {pricesFor(tr.key).map((p, j) => (
                         <Link
                           key={p.minutes}
                           to={bookLink({ tab: "massage", treatment: tr.key, min: p.minutes })}

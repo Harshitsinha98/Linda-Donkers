@@ -225,6 +225,11 @@ const MIGRATIONS = [
   `ALTER TABLE membership_plans ADD COLUMN bonus_scope TEXT NOT NULL DEFAULT '[]'`,
   // Set on the free card that came with a package: the id of the paid membership.
   `ALTER TABLE memberships ADD COLUMN bonus_of TEXT`,
+  // 1 when the customer pays cash at the studio (in-person sessions only); amount_cents is then still to be paid.
+  `ALTER TABLE bookings ADD COLUMN pay_at_studio INTEGER NOT NULL DEFAULT 0`,
+  // Dec 2026: Linda's full studio address instead of only "Deurne" (idempotent, safe to run every start).
+  `UPDATE sessions SET venue = 'Diamond Yoga', address = 'Unitaslaan 101, 2100 Antwerpen'
+     WHERE is_online = 0 AND venue = 'Diamond Yoga · Deurne (Antwerpen)' AND address = ''`,
 ];
 
 const g = globalThis as unknown as { __ldDb?: Promise<Client> };

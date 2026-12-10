@@ -3,7 +3,7 @@ import type { Lang } from "../i18n/content";
 import { IMG, ROUTES, sm } from "../data/site";
 
 const ROUTES_MEMBERSHIPS = ROUTES.memberships;
-import { OFFERINGS, PHOTO_FOCUS, type PhotoKey, type Section } from "../../shared/catalog";
+import { normalizePhotoKey, OFFERINGS, PHOTO_FOCUS, type PhotoKey, type Section } from "../../shared/catalog";
 
 export type PublicSession = {
   id: string;
@@ -53,6 +53,8 @@ export type BookingView = {
   couponCode: string;
   discountCents: number;
   paidWithMembership: boolean;
+  /** Pays cash at the studio: amountCents is still to be paid. */
+  payAtStudio?: boolean;
   preferred: string;
   appointmentStartAt?: string | null;
 };
@@ -154,7 +156,7 @@ const CATEGORY_IMAGE: Record<string, PhotoKey> = {
   yoga: "twist",
   gong: "arms",
   workshop: "smile",
-  massage: "lomi1",
+  massage: "lomi3",
   healing: "selflove",
   online: "selflove",
   retreat: "goldenTemple",
@@ -165,21 +167,22 @@ const OFFERING_PHOTO: Record<string, PhotoKey> = Object.fromEntries(OFFERINGS.ma
 
 /** Title keywords -> the most fitting of Linda's own photos (sessions created before offerings existed). */
 const TITLE_IMAGE: [RegExp, PhotoKey][] = [
-  [/lomi/i, "lomi1"],
-  [/m\.?e\.?r\b|myo|fascia/i, "lomi3"],
-  [/chi nei|tao|buik|belly|orgaan|organ/i, "lomi2"],
-  [/sat ?nam|rasayan/i, "selflove"],
+  [/lomi/i, "lomi3"],
+  [/m\.?e\.?r\b|myo|fascia/i, "lomi2"],
+  [/chi nei|tao|buik|belly|orgaan|organ/i, "chinei"],
+  [/sat ?nam|rasayan/i, "satnam"],
   [/priv|coach/i, "smile"],
 ];
 
-export const photoSrc = (key: string) => IMG[(key in IMG ? key : "portrait") as keyof typeof IMG];
-export const photoFocus = (key: string) => PHOTO_FOCUS[key as PhotoKey] ?? "50% 30%";
+/** Photo file for a stored key. Removed photos (e.g. "lomi1") show their replacement. */
+export const photoSrc = (key: string) => IMG[normalizePhotoKey(key) || "portrait"];
+export const photoFocus = (key: string) => PHOTO_FOCUS[normalizePhotoKey(key) || "portrait"];
 
 type ImgInput = { category: string; imageUrl?: string; imageKey?: string; offering?: string; title?: { nl: string; en: string }; isOnline?: boolean };
 
 /** Which of Linda's photos to use for a session without an upload. */
 export function fallbackPhoto(s: ImgInput): PhotoKey {
-  if (s.imageKey && s.imageKey in PHOTO_FOCUS) return s.imageKey as PhotoKey;
+  if (s.imageKey && normalizePhotoKey(s.imageKey)) return normalizePhotoKey(s.imageKey) as PhotoKey;
   if (s.offering && OFFERING_PHOTO[s.offering]) return OFFERING_PHOTO[s.offering];
   const text = s.title ? `${s.title.nl} ${s.title.en}` : "";
   for (const [re, key] of TITLE_IMAGE) if (re.test(text)) return key;

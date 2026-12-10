@@ -7,7 +7,7 @@ import { Stripe, stripe, stripeConfigured } from "./stripe.js";
 import type { AuthUser } from "./auth.js";
 import { evaluateCoupon, releaseCoupon, reserveCoupon } from "./coupons.js";
 import { applyMembershipCheckout, getMembership, returnCredit, usableFor, useCredit } from "./memberships.js";
-import { sectionOf } from "../shared/catalog.js";
+import { RETIRED_OFFERINGS, sectionOf } from "../shared/catalog.js";
 import { applyGiftCheckout, creditCard, recordRedeem, restoreCard, takeFromCard } from "./giftcards.js";
 import { formatWhen, nowIso } from "./time.js";
 
@@ -48,6 +48,8 @@ export type BookingRow = {
   gift_refunded_cents: number;
   /** 1 when a class-card session went back on the card after cancelling. */
   credit_returned: number;
+  /** 1 when the customer pays cash at the studio: amount_cents is due on the day, nothing was paid online. */
+  pay_at_studio: number;
 };
 
 /** Stripe Checkout must stay open at least 30 minutes; the place is held a little longer than that. */
@@ -100,6 +102,8 @@ export const checkoutInput = z.object({
   giftCode: z.string().trim().max(40).default(""),
   // Pay with a membership card (requires login). One session = one place.
   membershipId: z.string().max(64).default(""),
+  // Pay cash at the studio instead of online. Only for in-person sessions (massage, healing, yoga class).
+  payAtStudio: z.boolean().default(false),
   // "By appointment" sessions: the customer's preferred day and time.
   preferred: z.string().trim().max(300).default(""),
   // Legacy "by appointment" and fixed-date services do not send a selected slot.
@@ -110,7 +114,7 @@ export const checkoutInput = z.object({
 
 type NewBooking = Omit<
   BookingRow,
-  "refunded_cents" | "stripe_checkout_id" | "stripe_payment_intent" | "cancelled_at" | "cancelled_by" | "gift_card_id" | "gift_cents" | "gift_refunded_cents" | "credit_returned"
+  "refunded_cents" | "stripe_checkout_id" | "stripe_payment_intent" | "cancelled_at" | "cancelled_by" | "gift_card_id" | "gift_cents" | "gift_refunded_cents" | "credit_returned" | "pay_at_studio"
 > & { gift_card_id?: string | null; gift_cents?: number };
 
 /**
@@ -170,7 +174,7 @@ async function insertIfCapacity(b: NewBooking) {
 
 export async function createWebBooking(input: z.infer<typeof checkoutInput>, base: string, user: AuthUser | null) {
   const s = await getSessionRow(input.sessionId);
-  if (!s || s.status !== "published" || Date.parse(s.starts_at) <= Date.now()) {
+  if (!s || s.status !== "published" || Date.parse(s.starts_at) <= Date.now() || RETIRED_OFFERINGS.includes(s.offering)) {
     throw new HttpError(409, "unavailable");
   }
   if (input.seats > s.max_per_booking) throw new HttpError(400, "too_many_seats");
@@ -187,8 +191,10 @@ export async function createWebBooking(input: z.infer<typeof checkoutInput>, bas
   }
 
   if (input.membershipId) return bookWithMembership(input, s, base, user, appointmentSlot, preferred);
+  if (input.payAtStudio && s.is_online) throw new HttpError(400, "cash_not_available", "Cash payment is only possible for sessions at the studio.");
 
   const gross = s.price_cents * input.seats;
+  const cash = input.payAtStudio && gross > 0;
   let amount = gross;
   let discount = 0;
   let couponCode = "";
@@ -201,7 +207,7 @@ export async function createWebBooking(input: z.infer<typeof checkoutInput>, bas
   }
   // Gift card: take what it can pay now (atomic), give it back if anything below fails.
   let gift: { id: string; cents: number } | null = null;
-  if (input.giftCode && amount > 0) {
+  if (input.giftCode && amount > 0 && !cash) {
     try {
       const r = await takeFromCard(input.giftCode, amount);
       gift = { id: r.card.id, cents: r.takenCents };
@@ -215,7 +221,8 @@ export async function createWebBooking(input: z.infer<typeof checkoutInput>, bas
     await releaseCoupon(couponCode);
     if (gift) await restoreCard(gift.id, gift.cents);
   };
-  const paid = amount > 0;
+  // Cash at the studio: confirmed straight away, the amount is paid on the day.
+  const paid = amount > 0 && !cash;
   if (paid && !stripeConfigured()) {
     await undo();
     throw new HttpError(503, "payments_unavailable");
@@ -252,6 +259,8 @@ export async function createWebBooking(input: z.infer<typeof checkoutInput>, bas
     await undo();
     throw new HttpError(409, appointmentSlot ? "slot_unavailable" : "full", appointmentSlot ? "That time has just been booked. Please choose another slot." : undefined);
   }
+
+  if (cash && amount > 0) await run(`UPDATE bookings SET pay_at_studio = 1 WHERE id = ?`, [booking.id]);
 
   if (gift) {
     await run(`UPDATE bookings SET gift_card_id = ?, gift_cents = ? WHERE id = ?`, [gift.id, gift.cents, booking.id]);
@@ -617,6 +626,7 @@ export function customerView(b: BookingRow, s: SessionRow) {
     couponCode: b.coupon_code,
     discountCents: b.discount_cents,
     paidWithMembership: !!b.membership_id,
+    payAtStudio: !!b.pay_at_studio,
     preferred: b.preferred,
     appointmentStartAt: b.appointment_start_at,
     giftCents: b.gift_cents,
@@ -645,6 +655,7 @@ export function adminView(b: BookingRow) {
     cancelledBy: b.cancelled_by,
     holdUntil: b.hold_until,
     paidOnline: !!b.stripe_payment_intent,
+    payAtStudio: !!b.pay_at_studio,
     giftCents: b.gift_cents,
     giftRefundedCents: b.gift_refunded_cents,
     couponCode: b.coupon_code,
