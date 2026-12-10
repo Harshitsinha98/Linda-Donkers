@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLang } from "../i18n/LanguageContext";
 import { EMAIL, IMG, PHONE_DISPLAY, PHONE_TEL, ROUTES, sm, waLink } from "../data/site";
 import { LocationMap } from "../components/LocationMap";
+import { StorybookSection } from "../components/storybook/StorybookSection";
 import { useIntroReady } from "../components/IntroContext";
 import { Button } from "../components/Magnetic";
 import { FadeUp, RevealText } from "../components/Reveal";
@@ -252,6 +253,7 @@ export default function Home() {
       <DiamondNav />
       <Massages />
       <Online />
+      <StorybookSection />
       <Offer />
       <XmasOffers />
       <Testimonials />

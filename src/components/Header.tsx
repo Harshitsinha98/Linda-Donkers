@@ -64,13 +64,14 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Massage first: it is Linda's main offer. Class cards, gift cards and the gallery are in the footer.
+  // Massage first: it is Linda's main offer. Class cards and gift cards are in the footer.
   const links = [
     { to: ROUTES.massage, label: t.nav.massage },
     { to: ROUTES.healing, label: t.nav.healing },
     { to: ROUTES.yoga, label: t.nav.yoga },
     { to: ROUTES.events, label: t.nav.events },
     { to: ROUTES.travel, label: t.nav.travel },
+    { to: ROUTES.gallery, label: t.nav.gallery },
     { to: ROUTES.offers, label: t.nav.offers },
     { to: ROUTES.about, label: t.nav.about },
     { to: ROUTES.contact, label: t.nav.contact },
@@ -98,13 +99,13 @@ export function Header() {
               </div>
             </div>
 
-            <nav className="hidden items-center gap-1 xl:flex" aria-label="Hoofdmenu">
+            <nav className="hidden items-center gap-0 xl:flex 2xl:gap-1" aria-label="Hoofdmenu">
               {links.map((l, i) => (
                 <NavLink
                   key={l.to}
                   to={l.to}
                   className={({ isActive }) =>
-                    `group relative whitespace-nowrap px-2.5 py-2 text-[0.82rem] font-medium transition-colors ${i >= 6 ? "hidden 2xl:block " : ""}${
+                    `group relative whitespace-nowrap px-[0.45rem] py-2 text-[0.8rem] font-medium 2xl:px-2.5 2xl:text-[0.82rem] transition-colors ${i >= 7 ? "hidden 2xl:block " : ""}${
                       isActive ? "text-saffron" : "text-forest hover:text-saffron"
                     }`
                   }
