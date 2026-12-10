@@ -74,9 +74,19 @@ export function StoryBook({ pages, s }: { pages: StoryPage[]; s: StoryText }) {
   const next = useCallback(() => go(flipped + 1), [go, flipped]);
   const prev = useCallback(() => go(flipped - 1), [go, flipped]);
 
-  // Arrow keys turn the pages (not while typing in a field).
+  // Arrow keys turn the pages while the book is on screen (not while typing in a field).
+  const bookRef = useRef<HTMLDivElement>(null);
+  const onScreen = useRef(false);
+  useEffect(() => {
+    const el = bookRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => (onScreen.current = entry.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!onScreen.current) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return;
       if (e.key === "ArrowRight") next();
@@ -140,6 +150,7 @@ export function StoryBook({ pages, s }: { pages: StoryPage[]; s: StoryText }) {
   return (
     <div>
       <div
+        ref={bookRef}
         className="relative mx-auto select-none [touch-action:pan-y]"
         style={{
           width: wide ? "min(92vw, 1120px, calc(78vh * 1.44))" : "min(92vw, calc(64vh * 0.72))",

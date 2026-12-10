@@ -16,6 +16,10 @@ const nl = {
   contents: "Inhoud",
   restart: "Terug naar het begin",
   running: "Linda's verhalenboek",
+  homeEyebrow: "Verhalenboek",
+  homeTitle: "Blader door ",
+  homeAccent: "Linda's wereld",
+  homeIntro: "Van de studio in Antwerpen tot de Himalaya: sla het boek open en blader rustig door de foto's en verhalen.",
   chapter: (n: number) => `Hoofdstuk ${n}`,
   book: {
     coverTitle: "Het verhalenboek van Linda",
@@ -87,6 +91,10 @@ const en: StoryText = {
   contents: "Contents",
   restart: "Back to the start",
   running: "Linda's storybook",
+  homeEyebrow: "Storybook",
+  homeTitle: "Leaf through ",
+  homeAccent: "Linda's world",
+  homeIntro: "From the studio in Antwerp to the Himalayas: open the book and take your time with the photos and stories.",
   chapter: (n: number) => `Chapter ${n}`,
   book: {
     coverTitle: "Linda's storybook",
