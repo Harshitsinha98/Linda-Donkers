@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 
 type ForWhom = "gift" | "self";
 import { useLang } from "../i18n/LanguageContext";
-import { IMG, ROUTES } from "../data/site";
+import { IMG, ROUTES, sm } from "../data/site";
 import { api, ApiError, fmtDate, fmtEuro } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Arrow } from "../components/Arrow";
@@ -276,7 +276,7 @@ export default function GiftCard() {
             {g.intro}
           </motion.p>
           <div className="mt-10 hidden aspect-[4/3] overflow-hidden rounded-[2rem] lg:block">
-            <img src={IMG.chinei} alt="" className="h-full w-full object-cover" style={{ objectPosition: "50% 30%" }} />
+            <img src={sm(IMG.chinei)} alt="" className="h-full w-full object-cover" style={{ objectPosition: "50% 30%" }} />
           </div>
         </div>
         <div className="lg:col-span-6">

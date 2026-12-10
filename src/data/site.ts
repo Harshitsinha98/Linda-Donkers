@@ -95,9 +95,17 @@ export const IMG = {
   waterfall: "/images/waterfall.webp",
   lomi2: "/images/lomi-lomi-2.webp",
   lomi3: "/images/lomi-lomi-3.webp",
-  // Linda's photos of Dec 2026 (JPEG, no separate small version).
-  chinei: "/images/chi-nei-tsang.jpg",
-  satnam: "/images/sat-nam-rasayan.jpg",
+  // Linda's photos of Dec 2026 (from public/img, converted to webp with a small version).
+  chinei: "/images/chi-nei-tsang.webp",
+  satnam: "/images/sat-nam-rasayan.webp",
+  studioRoom: "/images/studio-room.webp",
+  studioAltar: "/images/studio-altar.webp",
+  studioLight: "/images/studio-light.webp",
+  studioLegs: "/images/studio-legs.webp",
+  studioCalves: "/images/studio-calves.webp",
+  studioFeet: "/images/studio-feet.webp",
+  studioShoulder: "/images/studio-shoulder.webp",
+  studioCleansing: "/images/studio-cleansing.webp",
   banyan: "/images/india-banyan.webp",
   sari: "/images/india-sari.webp",
   ayurveda: "/images/ayurveda-treatment.webp",
@@ -106,27 +114,5 @@ export const IMG = {
   heart: "/images/india-heart.webp",
 } as const;
 
-/** Small (720px) version of a .webp photo; other files have no small version and are used as they are. */
+/** Small (720px) version of a photo. */
 export const sm = (src: string) => src.replace(".webp", "-sm.webp");
-
-export type GalleryCat = "yoga" | "massage" | "travel";
-export type ImgKey = keyof typeof IMG;
-export const GALLERY: { key: ImgKey; src: string; cat: GalleryCat; alt: string; w: number; h: number }[] = [
-  { key: "arms", src: IMG.arms, cat: "yoga", alt: "Linda met gespreide armen bij de gong", w: 1600, h: 1067 },
-  { key: "selflove", src: IMG.selflove, cat: "yoga", alt: "Self-love meditatie", w: 1067, h: 1600 },
-  { key: "chinei", src: IMG.chinei, cat: "massage", alt: "Chi Nei Tsang buikmassage", w: 768, h: 1024 },
-  { key: "goldenTemple", src: IMG.goldenTemple, cat: "travel", alt: "Linda bij de Gouden Tempel in Amritsar", w: 1200, h: 1600 },
-  { key: "twist", src: IMG.twist, cat: "yoga", alt: "Kundalini schouderdraai", w: 1067, h: 1600 },
-  { key: "happy", src: IMG.happy, cat: "yoga", alt: "Linda lacht bij de gong", w: 1600, h: 1067 },
-  { key: "heart", src: IMG.heart, cat: "travel", alt: "Linda met hand op het hart in India", w: 1200, h: 1600 },
-  { key: "lomi3", src: IMG.lomi3, cat: "massage", alt: "Lomi Lomi Nui massage met onderarmen", w: 791, h: 1600 },
-  { key: "satnam", src: IMG.satnam, cat: "massage", alt: "Sat Nam Rasayan healing", w: 1024, h: 768 },
-  { key: "banyan", src: IMG.banyan, cat: "travel", alt: "Banyanboom in India", w: 900, h: 1600 },
-  { key: "smile", src: IMG.smile, cat: "yoga", alt: "Linda in meditatiehouding", w: 1600, h: 1067 },
-  { key: "sari", src: IMG.sari, cat: "travel", alt: "Linda in sari", w: 784, h: 1600 },
-  { key: "lomi2", src: IMG.lomi2, cat: "massage", alt: "M.E.R. fasciamassage", w: 960, h: 1280 },
-  { key: "waterfall", src: IMG.waterfall, cat: "yoga", alt: "Yoga bij een waterval", w: 270, h: 480 },
-  { key: "indiaPortrait", src: IMG.indiaPortrait, cat: "travel", alt: "Linda in India", w: 1193, h: 1600 },
-  { key: "ayurveda", src: IMG.ayurveda, cat: "travel", alt: "Ayurveda behandeling", w: 1200, h: 1600 },
-  { key: "portrait", src: IMG.portrait, cat: "yoga", alt: "Portret van Linda", w: 1200, h: 1600 },
-];

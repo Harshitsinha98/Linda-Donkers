@@ -102,7 +102,7 @@ function Hero() {
             />
           </div>
           <div className="absolute -bottom-5 -left-4 w-[46%] overflow-hidden rounded-[1.4rem] border-[6px] border-cream shadow-xl sm:-left-8">
-            <img src={IMG.chinei} alt="Linda geeft een massage" loading="lazy" className="aspect-square w-full object-cover object-[50%_30%]" />
+            <img src={sm(IMG.chinei)} alt="Linda geeft een massage" loading="lazy" className="aspect-square w-full object-cover object-[50%_30%]" />
           </div>
         </motion.div>
       </div>
