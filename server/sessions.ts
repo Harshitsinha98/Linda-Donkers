@@ -2,7 +2,7 @@ import { z } from "zod";
 import { all, get, run } from "./db.js";
 import { HttpError, newId } from "./http.js";
 import { addDays, nowIso, todayBE, zonedToUtc } from "./time.js";
-import { OFFERINGS, PHOTO_KEYS, sectionOf } from "../shared/catalog.js";
+import { normalizePhotoKey, OFFERINGS, PHOTO_KEYS, RETIRED_OFFERINGS, sectionOf, STUDIO_ADDRESS, STUDIO_NAME } from "../shared/catalog.js";
 
 export const CATEGORIES = ["yoga", "gong", "workshop", "massage", "healing", "online", "retreat", "other"] as const;
 
@@ -64,7 +64,7 @@ export function toPublic(row: SessionRow & { taken?: number }) {
     // The image itself is served separately so list payloads stay small.
     hasImage: !!row.image,
     imageUrl: row.image ? `/api/session-image?id=${row.id}&v=${Date.parse(row.updated_at) || 0}` : "",
-    imageKey: row.image_key || "",
+    imageKey: normalizePhotoKey(row.image_key || ""),
     offering: row.offering || "",
     bookingMode: row.booking_mode === "appointment" ? ("appointment" as const) : ("scheduled" as const),
     availability: parseAvailability(row.availability_rule),
@@ -83,8 +83,9 @@ export async function getSessionWithTaken(id: string) {
 
 export async function listUpcomingPublic(limit: number, category?: string) {
   const now = nowIso();
-  const args: (string | number)[] = [now, now];
-  let where = `s.status = 'published' AND s.starts_at > ?`;
+  const args: (string | number)[] = [now, now, ...RETIRED_OFFERINGS];
+  // Offerings Linda no longer offers are hidden (bookings made earlier stay valid).
+  let where = `s.status = 'published' AND s.starts_at > ? AND s.offering NOT IN (${RETIRED_OFFERINGS.map(() => "?").join(", ")})`;
   if (category) {
     where += ` AND s.category = ?`;
     args.push(category);
@@ -407,7 +408,7 @@ export function rowToInput(row: SessionRow): SessionInput {
     status: row.status === "cancelled" ? "draft" : row.status,
     imageData: "",
     removeImage: false,
-    imageKey: (PHOTO_KEYS as readonly string[]).includes(row.image_key) ? (row.image_key as SessionInput["imageKey"]) : "",
+    imageKey: normalizePhotoKey(row.image_key || ""),
     offering: row.offering || "",
     bookingMode: row.booking_mode === "appointment" ? "appointment" : "scheduled",
     availability: parseAvailability(row.availability_rule) ?? EMPTY_AVAILABILITY,
@@ -495,8 +496,8 @@ export async function syncMissingStandard(weeks: number, previewOnly: boolean) {
       descriptionNl: o.descriptionNl,
       descriptionEn: o.descriptionEn,
       category: o.category,
-      venue: o.isOnline ? "" : IN_PERSON_VENUE,
-      address: "",
+      venue: o.isOnline ? "" : STUDIO_NAME,
+      address: o.isOnline ? "" : STUDIO_ADDRESS,
       isOnline: o.isOnline,
       onlineLink: "",
       date: appointmentUntil,
@@ -609,7 +610,6 @@ function nextWeekdayDate(weekday: number, time: string): string {
 }
 
 export const APPOINTMENT_TIME = "23:59";
-const IN_PERSON_VENUE = "Diamond Yoga · Deurne (Antwerpen)";
 
 type BusyInterval = { startsAt: number; endsAt: number };
 
@@ -781,8 +781,8 @@ export async function resetToStandard(weeks: number) {
       descriptionNl: o.descriptionNl,
       descriptionEn: o.descriptionEn,
       category: o.category,
-      venue: o.isOnline ? "" : IN_PERSON_VENUE,
-      address: "",
+      venue: o.isOnline ? "" : STUDIO_NAME,
+      address: o.isOnline ? "" : STUDIO_ADDRESS,
       isOnline: o.isOnline,
       onlineLink: "",
       date: until,

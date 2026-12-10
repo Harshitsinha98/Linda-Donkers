@@ -59,7 +59,7 @@ export default function Healing() {
             </FadeUp>
           </div>
           <div className="lg:col-span-5">
-            <RevealImage src={IMG.selflove} alt="Sat Nam Rasayan" className="aspect-[4/5] rounded-[2rem]" />
+            <RevealImage src={IMG.satnam} alt="Linda geeft een Sat Nam Rasayan healing" className="aspect-[4/5] rounded-[2rem]" />
           </div>
         </div>
       </section>

@@ -64,7 +64,13 @@ export function BookingRowCard({ b, onChanged, showSession, showTime }: { b: Adm
           Ref <strong>{b.ref}</strong>
         </span>
         <span>
-          {b.membershipId ? "Paid with membership (1 session)" : b.amountCents > 0 ? `Paid ${euro(b.amountCents)}${b.paidOnline ? "" : " (offline)"}` : "Free"}
+          {b.membershipId
+            ? "Paid with membership (1 session)"
+            : b.payAtStudio
+              ? `Pays ${euro(b.amountCents)} in cash at the studio`
+              : b.amountCents > 0
+                ? `Paid ${euro(b.amountCents)}${b.paidOnline ? "" : " (offline)"}`
+                : "Free"}
         </span>
         {b.couponCode && <span>Code {b.couponCode} (−{euro(b.discountCents)})</span>}
         {b.giftCents > 0 && <span>Gift card {euro(b.giftCents)}{b.giftRefundedCents ? ` (${euro(b.giftRefundedCents)} returned)` : ""}</span>}
@@ -105,7 +111,11 @@ export function BookingRowCard({ b, onChanged, showSession, showTime }: { b: Adm
       {cancelling && (
         <div className="mt-4 rounded-xl bg-red-50 p-4 text-sm">
           <p className="font-semibold text-red-800">How much should be refunded?</p>
-          {!b.paidOnline && remaining > 0 && <p className="mt-1 text-red-700">This booking was paid offline, so please refund it yourself.</p>}
+          {b.payAtStudio ? (
+            <p className="mt-1 text-red-700">This customer pays cash at the studio. Nothing was paid online, so there is nothing to refund.</p>
+          ) : (
+            !b.paidOnline && remaining > 0 && <p className="mt-1 text-red-700">This booking was paid offline, so please refund it yourself.</p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Btn kind="dark" disabled={busy} onClick={() => act({ action: "cancel", id: b.id, refund: "policy" }, "Cancelled.")}>
               By policy ({pct}%{b.paidOnline && remaining > 0 ? ` = ${euro(Math.round((b.amountCents * pct) / 100))}` : ""})

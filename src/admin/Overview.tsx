@@ -264,7 +264,7 @@ export function Overview({ goTo }: { goTo: (tab: "sessions" | "bookings" | "coup
                     {b.sessionTitle} · {b.preferred && b.sessionBookingMode === "appointment" ? b.preferred : when(b.sessionStartsAt)}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-forest/60">
-                    {b.membershipId ? "class card" : b.amountCents > 0 ? euro(b.amountCents) : "free"}
+                    {b.membershipId ? "class card" : b.payAtStudio ? `${euro(b.amountCents)} cash at studio` : b.amountCents > 0 ? euro(b.amountCents) : "free"}
                     <WhatsApp b={b} />
                     {byId.get(b.sessionId) && (
                       <button type="button" onClick={() => setViewing(byId.get(b.sessionId)!)} className="font-semibold text-forest underline underline-offset-4">

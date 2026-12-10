@@ -44,7 +44,7 @@ function layout(body: string): string {
 <tr><td>
 <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:22px;color:#1d241e">Linda Donkers</p>
 ${body}
-<p style="margin:32px 0 0;font-size:12px;color:#8e9f84">Diamond Yoga · 2LovingHands · Deurne, Antwerpen</p>
+<p style="margin:32px 0 0;font-size:12px;color:#8e9f84">Diamond Yoga · 2LovingHands · Unitaslaan 101, 2100 Antwerpen</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -79,6 +79,8 @@ const copy = {
     duration: "Duur",
     seats: "Personen",
     paid: "Betaald",
+    toPay: "Te betalen",
+    payAtStudio: (a: string) => `${a}, contant in de studio`,
     ref: "Referentie",
     link: "Online link",
     linkLater: "Linda stuurt je de link voor de sessie.",
@@ -120,6 +122,8 @@ const copy = {
     duration: "Duration",
     seats: "People",
     paid: "Paid",
+    toPay: "To pay",
+    payAtStudio: (a: string) => `${a}, in cash at the studio`,
     ref: "Reference",
     link: "Online link",
     linkLater: "Linda will send you the link for the session.",
@@ -211,7 +215,7 @@ export async function sendBookingConfirmed(
   ];
   if (b.discount_cents > 0) details.push([c.discount, `${esc(b.coupon_code)} −${esc(formatEuro(b.discount_cents, b.lang))}`]);
   if (b.gift_cents > 0) details.push([b.lang === "en" ? "Gift card" : "Cadeaubon", `−${esc(formatEuro(b.gift_cents, b.lang))}`]);
-  if (b.amount_cents > 0) details.push([c.paid, esc(formatEuro(b.amount_cents, b.lang))]);
+  if (b.amount_cents > 0) details.push(b.pay_at_studio ? [c.toPay, esc(c.payAtStudio(formatEuro(b.amount_cents, b.lang)))] : [c.paid, esc(formatEuro(b.amount_cents, b.lang))]);
   if (b.membership_id) details.push([c.paid, esc(c.paidWithCard)]);
   if (s.is_online) {
     details.push([c.link, s.online_link ? `<a href="${esc(s.online_link)}" style="color:#e8762b">${esc(s.online_link)}</a>` : esc(c.linkLater)]);
@@ -237,7 +241,13 @@ ${button(waTo(WHATSAPP(), c.waText(b.ref)), c.whatsapp, "#25a244")}
     ["People", String(b.seats)],
     [
       "Paid",
-      b.source === "manual" ? "Added manually" : b.membership_id ? "With a membership (1 session used)" : esc(formatEuro(b.amount_cents, "en")),
+      b.source === "manual"
+        ? "Added manually"
+        : b.membership_id
+          ? "With a membership (1 session used)"
+          : b.pay_at_studio
+            ? `<strong>Not paid yet: ${esc(formatEuro(b.amount_cents, "en"))} in cash at the studio</strong>`
+            : esc(formatEuro(b.amount_cents, "en")),
     ],
     ["Reference", esc(b.ref)],
   ];
@@ -273,7 +283,7 @@ export async function sendBookingCancelled(
 ) {
   const c = L(b.lang);
   const title = titleOf(s, b.lang);
-  const refundLine = refundCents > 0 ? c.refund(formatEuro(refundCents, b.lang)) : b.amount_cents > 0 ? c.noRefund : "";
+  const refundLine = refundCents > 0 ? c.refund(formatEuro(refundCents, b.lang)) : b.amount_cents > 0 && !b.pay_at_studio ? c.noRefund : "";
   const customer = layout(`
 <p style="font-size:16px;margin:0 0 12px">${esc(c.hi(b.name))}</p>
 <p style="font-size:15px;line-height:1.6;margin:0">${sessionCancelled ? c.sessionCancelledIntro : c.cancelledIntro}</p>

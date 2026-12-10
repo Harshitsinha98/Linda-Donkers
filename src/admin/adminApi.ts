@@ -59,6 +59,8 @@ export type AdminBooking = {
   cancelledBy: string | null;
   holdUntil: string | null;
   paidOnline: boolean;
+  /** Customer pays cash at the studio (amountCents not paid yet). */
+  payAtStudio?: boolean;
   couponCode: string;
   discountCents: number;
   giftCents: number;

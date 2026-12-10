@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useLang } from "../i18n/LanguageContext";
-import { LOCATION, ROUTES, waLink } from "../data/site";
-import { fmtEuro, useSessions, type PublicSession } from "../lib/api";
+import { LOCATION, ROUTES, STUDIO, waLink } from "../data/site";
+import { fmtEuro, planFor, planLink, usePlans, useSessions, type PublicSession } from "../lib/api";
 import {
   BOOK_TABS,
   fmtDayLong,
@@ -19,6 +19,7 @@ import { BookingCalendar, type Pick } from "../components/booking/BookingCalenda
 import { BookingDetails } from "../components/booking/BookingDetails";
 import { RevealText } from "../components/Reveal";
 import { Button } from "../components/Magnetic";
+import { Arrow } from "../components/Arrow";
 import { usePageTitle } from "../components/usePageTitle";
 
 function Step({ n, title, children, id }: { n: number; title: string; children: React.ReactNode; id?: string }) {
@@ -38,6 +39,7 @@ export default function Book() {
   const k = t.book;
   usePageTitle(t.meta.book);
   const { sessions, error } = useSessions(200);
+  const plans = usePlans();
   const [params, setParams] = useSearchParams();
   const detailsRef = useRef<HTMLDivElement>(null);
 
@@ -124,7 +126,34 @@ export default function Book() {
 
   const formSession: PublicSession | null = pick?.session ?? variant?.sessions[0] ?? null;
   const withCalendar = !!variant && (variant.mode === "scheduled" || !!variant.sessions[0].availability?.enabled);
-  const place = formSession ? (formSession.isOnline ? t.agenda.online : formSession.venue || LOCATION) : "";
+  const place = formSession
+    ? formSession.isOnline
+      ? t.agenda.online
+      : [formSession.venue, formSession.address].filter(Boolean).join(", ") || `${STUDIO}, ${LOCATION}`
+    : "";
+
+  // The 10-class card, shown at the top of the Yoga tab so people see the cheaper option right away.
+  const yogaCard = planFor(plans, "yoga-group", 10);
+  const cardPrice = yogaCard?.priceCents ?? 20000;
+  const cardCredits = yogaCard?.credits || 10;
+  const classPrice = (byTab.get("yoga") ?? []).find((x) => x.key === "yoga-group")?.variants[0]?.priceCents ?? 2200;
+  const classCard = tab === "yoga" && (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-saffron bg-saffron/10 px-5 py-4">
+      <div className="min-w-0 max-w-md">
+        <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-saffron">{k.classCard.badge}</p>
+        <p className="mt-1 font-semibold text-ink">{k.classCard.title}</p>
+        <p className="text-sm text-forest/75">
+          {k.classCard.text(fmtEuro(cardPrice, lang), fmtEuro(Math.round(cardPrice / cardCredits), lang), fmtEuro(classPrice, lang))}
+        </p>
+      </div>
+      <Link
+        to={planLink(yogaCard)}
+        className="inline-flex shrink-0 items-center gap-2 rounded-full bg-saffron px-5 py-3 text-[0.75rem] font-bold uppercase tracking-[0.14em] text-linen transition-colors hover:bg-forest"
+      >
+        {k.classCard.cta} <Arrow className="h-3.5 w-3.5" />
+      </Link>
+    </div>
+  );
 
   const summary = treatment && variant && (
     <dl className="grid gap-0 text-sm">
@@ -182,7 +211,8 @@ export default function Book() {
                 ))}
               </div>
 
-              <div className="mt-6 grid gap-3" role="radiogroup" aria-label={k.step1}>
+              <div className="mt-6">{classCard}</div>
+              <div className="grid gap-3" role="radiogroup" aria-label={k.step1}>
                 {error ? (
                   <p className="text-forest/70">{t.agenda.error}</p>
                 ) : !sessions ? (

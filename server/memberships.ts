@@ -7,7 +7,7 @@
  * and scope at purchase time, so later edits to the plan never change what someone bought.
  */
 import { z } from "zod";
-import { DEFAULT_PLANS, expandScope, OFFERING_GROUPS, OFFERINGS, PHOTO_KEYS, SECTIONS, sectionOf } from "../shared/catalog.js";
+import { DEFAULT_PLANS, expandScope, normalizePhotoKey, OFFERING_GROUPS, OFFERINGS, PHOTO_KEYS, SECTIONS, sectionOf } from "../shared/catalog.js";
 import type { AuthUser } from "./auth.js";
 import { all, get, run } from "./db.js";
 import { sendMembershipConfirmed } from "./email.js";
@@ -144,7 +144,7 @@ export function planPublic(p: PlanRow) {
     credits: p.credits,
     validityDays: p.validity_days,
     scope: parseScope(p.scope),
-    photo: p.photo,
+    photo: normalizePhotoKey(p.photo),
     status: p.status,
     bonusCredits: p.bonus_credits ?? 0,
     bonusScope: parseScope(p.bonus_scope ?? "[]"),
@@ -255,7 +255,7 @@ export function membershipView(m: MembershipRow, plan?: PlanRow) {
     planId: m.plan_id,
     name: m.bonus_of ? { nl: `Cadeau bij: ${planName.nl}`, en: `Gift with: ${planName.en}` } : planName,
     bonusOf: m.bonus_of ?? null,
-    photo: plan?.photo ?? "",
+    photo: normalizePhotoKey(plan?.photo ?? ""),
     holder: m.name,
     email: m.email,
     phone: m.phone,
